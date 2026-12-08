@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>খাঁটি দুধ - কাস্টমার হিসাব (Pure Milk Portal)</title>
+    
+    <!-- Firebase SDK (Compat Version for easy HTML usage) -->
+    <script src="https://gstatic.com"></script>
+    <script src="https://gstatic.com"></script>
+
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; }
+        body { background-color: #f0f4f8; color: #333; padding: 15px; }
+        .container { max-width: 600px; margin: 0 auto; background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        
+        /* Header & Language Toggle */
+        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 15px; margin-bottom: 20px; }
+        .header h2 { color: #0284c7; font-size: 20px; }
+        .lang-btn { background: #0284c7; color: #fff; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-weight: bold; }
+        
+        /* Forms & Inputs */
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: 600; font-size: 14px; }
+        .form-group input, .form-group select { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 15px; }
+        .btn { width: 100%; padding: 12px; background: #0284c7; color: white; border: none; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 5px; }
+        .btn-green { background: #16a34a; }
+        .btn-red { background: #dc2626; width: auto; padding: 6px 12px; font-size: 14px; }
+        .btn-sm { padding: 4px 8px; font-size: 12px; width: auto; }
+        
+        /* Summary Cards */
+        .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; text-align: center; }
+        .card { background: #f8fafc; padding: 12px 5px; border-radius: 8px; border: 1px solid #e2e8f0; }
+        .card h4 { font-size: 12px; color: #64748b; margin-bottom: 5px; }
+        .card p { font-size: 16px; font-weight: bold; color: #0f172a; }
+        .card.due p { color: #dc2626; }
+
+        /* Calendar Grid */
+        .calendar-title { font-size: 16px; font-weight: bold; margin-bottom: 10px; color: #334155; }
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 20px; }
+        .day-box { padding: 8px 2px; text-align: center; border-radius: 6px; font-size: 12px; font-weight: bold; border: 1px solid #e2e8f0; }
+        .day-green { background-color: #dcfce7; color: #166534; border-color: #86efac; }
+        .day-red { background-color: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+        .day-neutral { background-color: #f1f5f9; color: #64748b; }
+
+        /* Tables & Lists */
+        .section-box { background: #f8fafc; padding: 15px; border-radius: 8px; border: 1px solid #e2e8f0; margin-bottom: 15px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+        th, td { border: 1px solid #cbd5e1; padding: 8px; text-align: left; }
+        th { background: #e2e8f0; }
+        .badge-pending { background: #fef08a; color: #854d0e; padding: 2px 6px; border-radius: 4px; font-size: 11px; }
+        .badge-approved { background: #bbf7d0; color: #166534; padding: 2px 6px; border-radius: 4px; font-size: 11px; }
+        .hidden { display: none; }
+        .demo-info { background: #e0f2fe; padding: 10px; border-radius: 6px; font-size: 13px; margin-bottom: 15px; color: #0369a1; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Header -->
+    <div class="header">
+        <h2 id="app-title">🥛 খাঁটি দুধ (Pure Milk)</h2>
+        <div>
+            <button class="lang-btn" onclick="toggleLanguage()" id="lang-btn">English</button>
+            <button class="btn btn-red hidden" id="logout-btn" onclick="logout()">লগআউট</button>
+        </div>
+    </div>
+
+    <!-- 1. LOGIN SCREEN -->
+    <div id="login-section">
+        <div class="demo-info" id="demo-text">
+            <strong>লগইন তথ্য (Login Info):</strong><br>
+            • কাস্টমার (Customer): ফোন: <b>01711111111</b> | পিন: <b>1234</b><br>
+            • অ্যাডমিন (Admin): ফোন: <b>admin</b> | পিন: <b>admin</b>
+        </div>
+        <div class="form-group">
+            <label id="lbl-phone">মোবাইল নম্বর (Mobile Number)</label>
+            <input type="text" id="login-phone" placeholder="017XXXXXXXX">
+        </div>
+        <div class="form-group">
+            <label id="lbl-pin">৪ সংখ্যার পিন (4-Digit PIN)</label>
+            <input type="password" id="login-pin" placeholder="****">
+        </div>
+        <button class="btn" onclick="handleLogin()" id="btn-login">লগইন করুন (Login)</button>
+    </div>
+
+    <!-- 2. CUSTOMER DASHBOARD -->
+    <div id="customer-section" class="hidden">
+        <h3 id="cust-welcome" style="margin-bottom: 15px; color: #0f172a;">স্বাগতম</h3>
+        
+        <!-- Summary Cards -->
+        <div class="summary-grid">
+            <div class="card">
+                <h4 id="lbl-total-milk">মোট দুধ</h4>
+                <p id="val-total-milk">0 লিটার</p>
+            </div>
+            <div class="card">
+                <h4 id="lbl-total-bill">মোট বিল</h4>
+                <p id="val-total-bill">0 ৳</p>
+            </div>
+            <div class="card due">
+                <h4 id="lbl-due-bill">বর্তমান বকেয়া</h4>
+                <p id="val-due-bill">0 ৳</p>
+            </div>
+        </div>
+
+        <!-- Calendar View -->
+        <div class="calendar-title" id="lbl-calendar">📅 চলতি মাসের দুধের হিসাব (সবুজ = নিয়েছেন, লাল = নেননি)</div>
+        <div class="calendar-grid" id="calendar-grid"></div>
+
+        <!-- Payment Submission Box -->
+        <div class="section-box">
+            <h4 id="lbl-pay-title" style="margin-bottom: 8px; color: #0284c7;">💳 বিল পরিশোধ করুন (bKash / Nagad)</h4>
+            <p id="lbl-pay-info" style="font-size: 13px; margin-bottom: 10px;">আমাদের বিকাশ/নগদ (Personal): <b>01800-000000</b>। টাকা পাঠিয়ে নিচের ফর্মটি পূরণ করুন:</p>
+            <div class="form-group">
+                <input type="number" id="pay-amount" placeholder="টাকার পরিমাণ (Amount)">
+            </div>
+            <div class="form-group">
+                <input type="text" id="pay-trx" placeholder="ট্রানজেকশন আইডি (TrxID / শেষের ৪ সংখ্যা)">
+            </div>
+            <button class="btn btn-green" onclick="submitPayment()" id="btn-submit-pay">পেমেন্ট তথ্য জমা দিন</button>
+        </div>
+
+        <!-- Transaction History -->
+        <h4 id="lbl-history" style="margin-bottom: 5px;">📜 লেনদেনের ইতিহাস (Payment History)</h4>
+        <table>
+            <thead>
+                <tr>
+                    <th id="th-date">তারিখ</th>
+                    <th id="th-amount">টাকা</th>
+                    <th id="th-trx">TrxID</th>
+                    <th id="th-status">অবস্থা</th>
+                </tr>
+            </thead>
+            <tbody id="cust-history-body"></tbody>
+        </table>
+    </div>
+
+    <!-- 3. ADMIN DASHBOARD -->
+    <div id="admin-section" class="hidden">
+        <h3 id="admin-title" style="margin-bottom: 15px; color: #0284c7;">অ্যাডমিন প্যানেল (Admin Control)</h3>
+        
+        <!-- Milk Rate Setting -->
+        <div class="section-box">
+            <h4 style="margin-bottom: 8px;">⚙️ প্রতি লিটার দুধের দাম নির্ধারণ</h4>
+            <div style="display: flex; gap: 10px;">
+                <input type="number" id="milk-rate-input" value="80" style="padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; width: 120px;">
+                <button class="btn btn-sm" onclick="updateRate()">দাম সেভ করুন</button>
+            </div>
+        </div>
+
+        <!-- Daily Milk Entry -->
+        <div class="section-box">
+            <h4 id="lbl-admin-entry" style="margin-bottom: 10px;">🥛 প্রতিদিনের দুধ এন্ট্রি দিন</h4>
+            <div class="form-group">
+                <label id="lbl-select-cust">কাস্টমার নির্বাচন করুন</label>
+                <select id="admin-cust-select"></select>
+            </div>
+            <div class="form-group">
+                <label id="lbl-select-day">তারিখ (১ - ৩০)</label>
+                <input type="number" id="admin-day" min="1" max="30" value="1">
+            </div>
+            <div class="form-group">
+                <label id="lbl-milk-qty">দুধের পরিমাণ (লিটার) - না নিলে 0 দিন</label>
+                <input type="number" id="admin-qty" step="0.5" value="1">
+            </div>
+            <button class="btn" onclick="addMilkEntry()" id="btn-save-milk">হিসাব সেভ করুন</button>
+        </div>
+
+        <!-- Pending Payments Approval -->
+        <div class="section-box">
+            <h4 id="lbl-pending-pay" style="margin-bottom: 10px;">✅ কাস্টমারদের পেমেন্ট অ্যাপ্রুভাল</h4>
+            <table>
+                <thead>
+                    <tr>
+                        <th>কাস্টমার</th>
+                        <th>টাকা</th>
+                        <th>TrxID</th>
+                        <th>অ্যাকশন</th>
+                    </tr>
+                </thead>
+                <tbody id="admin-payment-body"></tbody>
+            </table>
+        </div>
+
+        <!-- Add New Customer -->
+        <div class="section-box">
+            <h4 style="margin-bottom: 10px; color: #16a34a;">➕ নতুন কাস্টমার যোগ করুন</h4>
+            <div class="form-group">
+                <input type="text" id="new-name-bn" placeholder="কাস্টমারের নাম (বাংলায়)">
+            </div>
+            <div class="form-group">
+                <input type="text" id="new-name-en" placeholder="Customer Name (English)">
+            </div>
+            <div class="form-group">
+                <input type="text" id="new-phone" placeholder="মোবাইল নম্বর">
+            </div>
