@@ -4,10 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>খাঁটি দুধ - কাস্টমার হিসাব (Pure Milk Portal)</title>
-    
-    <!-- Firebase SDK (Compat Version for easy HTML usage) -->
-    <script src="https://gstatic.com"></script>
-    <script src="https://gstatic.com"></script>
 
     <style>
         * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; }
@@ -17,16 +13,18 @@
         /* Header & Language Toggle */
         .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 15px; margin-bottom: 20px; }
         .header h2 { color: #0284c7; font-size: 20px; }
-        .lang-btn { background: #0284c7; color: #fff; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-weight: bold; }
+        .header-btns { display: flex; gap: 8px; align-items: center; }
+        .lang-btn { background: #0284c7; color: #fff; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 13px; }
         
         /* Forms & Inputs */
         .form-group { margin-bottom: 15px; }
         .form-group label { display: block; margin-bottom: 5px; font-weight: 600; font-size: 14px; }
         .form-group input, .form-group select { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 15px; }
         .btn { width: 100%; padding: 12px; background: #0284c7; color: white; border: none; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 5px; }
+        .btn:hover { opacity: 0.9; }
         .btn-green { background: #16a34a; }
-        .btn-red { background: #dc2626; width: auto; padding: 6px 12px; font-size: 14px; }
-        .btn-sm { padding: 4px 8px; font-size: 12px; width: auto; }
+        .btn-red { background: #dc2626; width: auto; padding: 6px 12px; font-size: 13px; margin-top: 0; }
+        .btn-sm { padding: 6px 12px; font-size: 13px; width: auto; margin-top: 0; }
         
         /* Summary Cards */
         .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; text-align: center; }
@@ -36,7 +34,7 @@
         .card.due p { color: #dc2626; }
 
         /* Calendar Grid */
-        .calendar-title { font-size: 16px; font-weight: bold; margin-bottom: 10px; color: #334155; }
+        .calendar-title { font-size: 15px; font-weight: bold; margin-bottom: 10px; color: #334155; }
         .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 20px; }
         .day-box { padding: 8px 2px; text-align: center; border-radius: 6px; font-size: 12px; font-weight: bold; border: 1px solid #e2e8f0; }
         .day-green { background-color: #dcfce7; color: #166534; border-color: #86efac; }
@@ -48,10 +46,10 @@
         table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
         th, td { border: 1px solid #cbd5e1; padding: 8px; text-align: left; }
         th { background: #e2e8f0; }
-        .badge-pending { background: #fef08a; color: #854d0e; padding: 2px 6px; border-radius: 4px; font-size: 11px; }
-        .badge-approved { background: #bbf7d0; color: #166534; padding: 2px 6px; border-radius: 4px; font-size: 11px; }
-        .hidden { display: none; }
-        .demo-info { background: #e0f2fe; padding: 10px; border-radius: 6px; font-size: 13px; margin-bottom: 15px; color: #0369a1; }
+        .badge-pending { background: #fef08a; color: #854d0e; padding: 3px 6px; border-radius: 4px; font-size: 11px; font-weight: bold; }
+        .badge-approved { background: #bbf7d0; color: #166534; padding: 3px 6px; border-radius: 4px; font-size: 11px; font-weight: bold; }
+        .hidden { display: none !important; }
+        .demo-info { background: #e0f2fe; padding: 12px; border-radius: 6px; font-size: 13px; margin-bottom: 15px; color: #0369a1; line-height: 1.6; }
     </style>
 </head>
 <body>
@@ -60,7 +58,7 @@
     <!-- Header -->
     <div class="header">
         <h2 id="app-title">🥛 খাঁটি দুধ (Pure Milk)</h2>
-        <div>
+        <div class="header-btns">
             <button class="lang-btn" onclick="toggleLanguage()" id="lang-btn">English</button>
             <button class="btn btn-red hidden" id="logout-btn" onclick="logout()">লগআউট</button>
         </div>
@@ -142,10 +140,10 @@
         
         <!-- Milk Rate Setting -->
         <div class="section-box">
-            <h4 style="margin-bottom: 8px;">⚙️ প্রতি লিটার দুধের দাম নির্ধারণ</h4>
+            <h4 id="lbl-rate-title" style="margin-bottom: 8px;">⚙️ প্রতি লিটার দুধের দাম নির্ধারণ (বর্তমান: <span id="current-rate-display">80</span> ৳)</h4>
             <div style="display: flex; gap: 10px;">
                 <input type="number" id="milk-rate-input" value="80" style="padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; width: 120px;">
-                <button class="btn btn-sm" onclick="updateRate()">দাম সেভ করুন</button>
+                <button class="btn btn-sm" id="btn-save-rate" onclick="updateRate()">দাম সেভ করুন</button>
             </div>
         </div>
 
@@ -162,7 +160,7 @@
             </div>
             <div class="form-group">
                 <label id="lbl-milk-qty">দুধের পরিমাণ (লিটার) - না নিলে 0 দিন</label>
-                <input type="number" id="admin-qty" step="0.5" value="1">
+                <input type="number" id="admin-qty" step="0.5" min="0" value="1">
             </div>
             <button class="btn" onclick="addMilkEntry()" id="btn-save-milk">হিসাব সেভ করুন</button>
         </div>
@@ -173,10 +171,10 @@
             <table>
                 <thead>
                     <tr>
-                        <th>কাস্টমার</th>
-                        <th>টাকা</th>
-                        <th>TrxID</th>
-                        <th>অ্যাকশন</th>
+                        <th id="th-adm-cust">কাস্টমার</th>
+                        <th id="th-adm-amt">টাকা</th>
+                        <th id="th-adm-trx">TrxID</th>
+                        <th id="th-adm-act">অ্যাকশন</th>
                     </tr>
                 </thead>
                 <tbody id="admin-payment-body"></tbody>
@@ -185,13 +183,9 @@
 
         <!-- Add New Customer -->
         <div class="section-box">
-            <h4 style="margin-bottom: 10px; color: #16a34a;">➕ নতুন কাস্টমার যোগ করুন</h4>
+            <h4 id="lbl-add-cust" style="margin-bottom: 10px; color: #16a34a;">➕ নতুন কাস্টমার যোগ করুন</h4>
             <div class="form-group">
                 <input type="text" id="new-name-bn" placeholder="কাস্টমারের নাম (বাংলায়)">
             </div>
             <div class="form-group">
                 <input type="text" id="new-name-en" placeholder="Customer Name (English)">
-            </div>
-            <div class="form-group">
-                <input type="text" id="new-phone" placeholder="মোবাইল নম্বর">
-            </div>
